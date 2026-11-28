@@ -1,0 +1,106 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+/* ---------- Theme colours (shadcn uses these CSS variables) ---------- */
+:root {
+  --radius: 0.6rem;
+  --background: #0a0a0f;
+  --foreground: #e8e6e3;
+  --card: #13131a;
+  --card-foreground: #e8e6e3;
+  --primary: #ff2e4d;          /* crime-scene red */
+  --primary-foreground: #ffffff;
+  --secondary: #1f1f29;
+  --secondary-foreground: #e8e6e3;
+  --muted: #1a1a22;
+  --muted-foreground: #8b8a96;
+  --accent: #22222d;
+  --accent-foreground: #ffb020;
+  --destructive: #ff2e4d;
+  --border: #2a2a36;
+  --input: #2a2a36;
+  --ring: #ffb020;              /* detective amber */
+  --amber: #ffb020;
+  --clean: #00e58f;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-amber: var(--amber);
+  --color-clean: var(--clean);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --font-sans: "IBM Plex Mono", ui-monospace, monospace;
+  --font-type: "Special Elite", "IBM Plex Mono", monospace;
+}
+
+@layer base {
+  html {
+    background-color: #0a0a0f;
+  }
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+    /* faint red spotlight + scanlines for the noir feel */
+    background-image:
+      radial-gradient(circle at 20% 0%, rgba(255, 46, 77, 0.12), transparent 40%),
+      radial-gradient(circle at 90% 100%, rgba(255, 176, 32, 0.08), transparent 40%),
+      repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.015) 0 1px, transparent 1px 3px);
+    background-attachment: fixed;
+    min-height: 100vh;
+  }
+}
+
+/* ---------- Small custom effects ---------- */
+.glow-red {
+  text-shadow: 0 0 12px rgba(255, 46, 77, 0.7);
+}
+.glow-amber {
+  text-shadow: 0 0 12px rgba(255, 176, 32, 0.6);
+}
+
+/* yellow-black police tape strip */
+.police-tape {
+  background: repeating-linear-gradient(
+    -45deg,
+    #ffb020 0 18px,
+    #0a0a0f 18px 36px
+  );
+}
+
+/* rubber stamp animation used for verdicts */
+@keyframes stamp {
+  0% { transform: scale(2.5) rotate(-12deg); opacity: 0; }
+  60% { transform: scale(0.95) rotate(-12deg); opacity: 1; }
+  100% { transform: scale(1) rotate(-12deg); opacity: 1; }
+}
+.stamp {
+  animation: stamp 0.5s ease-out forwards;
+}
+
+/* blinking cursor for the typewriter effect */
+@keyframes blink {
+  50% { opacity: 0; }
+}
+.cursor {
+  animation: blink 1s steps(1) infinite;
+}
