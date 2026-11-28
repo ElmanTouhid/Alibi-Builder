@@ -12,8 +12,22 @@ import { demoCases, demoSuspects } from "@/utils/demoData"
 
 // Read saved data from localStorage, or use the fallback (demo data)
 function loadFromStorage(key, fallback) {
-  const saved = localStorage.getItem(key)
-  return saved ? JSON.parse(saved) : fallback
+  try {
+    const saved = localStorage.getItem(key)
+    return saved ? JSON.parse(saved) : fallback
+  } catch {
+    // corrupted or blocked storage: start fresh instead of crashing
+    return fallback
+  }
+}
+
+// Save to localStorage without crashing if the browser blocks it
+function saveToStorage(key, value) {
+  try {
+    localStorage.setItem(key, JSON.stringify(value))
+  } catch {
+    // storage unavailable (private mode, embedded browser): the app still works, just without saving
+  }
 }
 
 export default function App() {
@@ -23,39 +37,41 @@ export default function App() {
 
   // ---------- EFFECTS: save to localStorage whenever data changes ----------
   useEffect(() => {
-    localStorage.setItem("campus-cases", JSON.stringify(cases))
+    saveToStorage("campus-cases", cases)
   }, [cases])
 
   useEffect(() => {
-    localStorage.setItem("campus-suspects", JSON.stringify(suspects))
+    saveToStorage("campus-suspects", suspects)
   }, [suspects])
 
   // ---------- ACTIONS: functions we pass down to pages as props ----------
   function addCase(newCase) {
-    setCases([newCase, ...cases])
+    setCases((prev) => [newCase, ...prev])
   }
 
   function deleteCase(caseId) {
-    setCases(cases.filter((c) => c.id !== caseId))
-    setSuspects(suspects.filter((s) => s.caseId !== caseId)) // remove its suspects too
+    setCases((prev) => prev.filter((c) => c.id !== caseId))
+    setSuspects((prev) => prev.filter((s) => s.caseId !== caseId)) // remove its suspects too
   }
 
   function addSuspect(newSuspect) {
-    setSuspects([...suspects, newSuspect])
+    setSuspects((prev) => [...prev, newSuspect])
   }
 
   function deleteSuspect(suspectId) {
-    setSuspects(suspects.filter((s) => s.id !== suspectId))
+    setSuspects((prev) => prev.filter((s) => s.id !== suspectId))
   }
 
   function accuseSuspect(caseId, suspectId) {
-    setCases(
-      cases.map((c) => (c.id === caseId ? { ...c, status: "closed", accusedId: suspectId } : c))
+    setCases((prev) =>
+      prev.map((c) => (c.id === caseId ? { ...c, status: "closed", accusedId: suspectId } : c))
     )
   }
 
   function reopenCase(caseId) {
-    setCases(cases.map((c) => (c.id === caseId ? { ...c, status: "open", accusedId: null } : c)))
+    setCases((prev) =>
+      prev.map((c) => (c.id === caseId ? { ...c, status: "open", accusedId: null } : c))
+    )
   }
 
   function resetDemo() {

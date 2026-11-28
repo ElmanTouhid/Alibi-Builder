@@ -20,9 +20,24 @@ function overlaps(a, b) {
 }
 
 // Does a time slot include one exact moment (when the item went missing)?
+// End time is exclusive, so back-to-back slots (ends 14:00 / starts 14:00) don't both count.
 function covers(slot, time) {
   const t = toMinutes(time)
-  return toMinutes(slot.from) <= t && t <= toMinutes(slot.to)
+  return toMinutes(slot.from) <= t && t < toMinutes(slot.to)
+}
+
+// Is this alibi place the same spot as the case location?
+// Matches whole words only, so "a" or "bus" can't match by accident.
+function sameSpot(placeA, placeB) {
+  const x = placeA.trim().toLowerCase()
+  const y = placeB.trim().toLowerCase()
+  if (!x || !y) return false
+
+  const [short, long] = x.length <= y.length ? [x, y] : [y, x]
+  if (short.length < 3) return false
+
+  const escaped = short.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+  return new RegExp(`(^|[^a-z0-9])${escaped}([^a-z0-9]|$)`).test(long)
 }
 
 // ---------------- FORM VALIDATION ----------------
@@ -116,10 +131,8 @@ export function analyzeSuspect(caseData, suspect) {
   }
 
   // 3. Admits being at the exact spot when the item went missing
-  const sceneWord = caseData.location.trim().toLowerCase()
   atMissingTime.forEach((s) => {
-    const place = s.place.trim().toLowerCase()
-    if (place.includes(sceneWord) || sceneWord.includes(place)) {
+    if (sameSpot(s.place, caseData.location)) {
       clues.push({
         type: "lie",
         text: `Was right at "${s.place}" exactly when the ${caseData.item} went missing!`,
@@ -150,4 +163,4 @@ export function analyzeSuspect(caseData, suspect) {
   else if (score >= 30) verdict = "NEEDS ANSWERS"
 
   return { score, verdict, clues }
-}
+}S
