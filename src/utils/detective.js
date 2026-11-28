@@ -163,4 +163,4 @@ export function analyzeSuspect(caseData, suspect) {
   else if (score >= 30) verdict = "NEEDS ANSWERS"
 
   return { score, verdict, clues }
-}S
+}
